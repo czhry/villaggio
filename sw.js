@@ -3,7 +3,7 @@
    Copied from the Czech games (Cestina/sw.js). VERSION and FILES are written by build.js --public:
    do not change them by hand here (in src/ they stay empty). */
 
-const VERSION = '475100de3e';
+const VERSION = 'ade099c1db';
 const FILES = [
   './',
   'fonts/OFL-alegreya.txt',
@@ -67,7 +67,8 @@ const FILES = [
   'icons/maskable-512.png',
   'icons/og.png',
   'index.html',
-  'manifest.webmanifest'
+  'manifest.webmanifest',
+  'world.js'
 ];
 const CACHE = 'villaggio-' + VERSION;
 

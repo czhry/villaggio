@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-wOTBclOqwTtpL7TkzF27tvscexRvh8SX2bprWcrTdag='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-euF1WOLYSyL4J06k9Jjq+z2SRiwHZBoUSJUnrw8l0xQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6e2c8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#4a4a5c" media="(prefers-color-scheme: dark)">
@@ -307,6 +307,41 @@ html { overflow: hidden; overflow: clip; }
 .arrive.heard .stride { animation: none; }
 .arrive.heard .arrivetitle span.of { font-size: clamp(16px, 5vw, 24px); letter-spacing: .04em; font-style: italic; }
 @media (prefers-reduced-motion: reduce) { .arrive .stride { animation: none; } .arrive.named .arrivetitle { animation: none; opacity: 1; transform: none; } }
+/* the first arrival (js/arrival.js): the name fades when you set off; the traveller's boots, cloak and staff move with the step */
+.arrive { transition: opacity .85s ease; }
+.arrive.out { opacity: 0; pointer-events: none; }
+.arrive.out.quick { transition-duration: .25s; }
+.arrive.going .arrivetitle { animation: gone .9s ease forwards; }
+@keyframes gone { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+.arrive .boot { animation: boot .5s ease-in-out infinite alternate; }
+.arrive .bootR { animation-delay: -.5s; }
+@keyframes boot { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+.arrive .cloak { transform-box: fill-box; transform-origin: 50% 0; animation: hem 1s ease-in-out infinite alternate; }
+@keyframes hem { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
+.arrive .staff { transform-box: fill-box; transform-origin: 40% 50%; animation: staff 1s ease-in-out infinite alternate; }
+@keyframes staff { from { transform: rotate(-7deg); } to { transform: rotate(6deg); } }
+/* at the gate: you stand still; the doors swing open on their hinges, the light comes out and lights the crest */
+.arrive #gateWalker { transform: translate(200px, 592px) scale(1.7); transition: transform 2.2s ease-in, opacity 1.5s ease-in .6s; }
+.arrive.light #gateWalker { transform: translate(200px, 470px) scale(1.05); opacity: 0; }
+.arrive:not(.light) #gateWalker .stride, .arrive:not(.light) #gateWalker .boot, .arrive:not(.light) #gateWalker .cloak, .arrive:not(.light) #gateWalker .staff { animation: none; }
+.arrive .door { transform-box: fill-box; transition: transform 1.8s cubic-bezier(.45, .05, .3, 1); }
+.arrive .doorL { transform-origin: 0 50%; }
+.arrive .doorR { transform-origin: 100% 50%; }
+.arrive.open .door { transform: scaleX(.14); }
+.arrive .gatelight { opacity: 0; transition: opacity 1.5s ease .25s; }
+.arrive.open .gatelight { opacity: 1; }
+.arrive .crestglow { opacity: 0; transition: opacity 1.2s ease .7s; }
+.arrive.open .crestglow { opacity: .85; }
+/* the warm light you walk into, over everything; then the cut-in fades into the town */
+.arrivelight { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 1.5s ease-in;
+  background: radial-gradient(ellipse at 50% 72%, #fffaf0 0%, #fff0c8 45%, #f7d58e 100%); }
+.arrive.light .arrivelight { opacity: 1; }
+.arrive.light .arrivelight { transition-delay: .5s; }
+@media (prefers-reduced-motion: reduce) {
+  .arrive .boot, .arrive .cloak, .arrive .staff { animation: none; }
+  .arrive .door, .arrive .gatelight, .arrive .crestglow, .arrive #gateWalker { transition: none; }
+  .arrive.going .arrivetitle { animation: none; opacity: 0; }
+}
 .pin.go-first .ring { fill: var(--glow); stroke: var(--accent); stroke-width: 4; }
 
 @media (prefers-reduced-motion: reduce) { .bob, .youbob, .btn.book.fresh { animation: none; } .drawer, .scene .view, .scene .person { transition: none; } .pend { animation: none; } }
@@ -1136,6 +1171,7 @@ body.flash .reader { padding-top: 76px; }
 
   <div class="arrive" id="arrive" hidden role="dialog" aria-modal="true" aria-labelledby="arriveTitle">
     <svg id="arriveScene" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="arrivelight" id="arriveLight"></div>
     <h1 class="arrivetitle" id="arriveTitle"></h1>
     <button class="arrivego" id="arriveBtn" aria-label="Sound on" data-wa="Sound on"></button>
     <button class="btn arriveenter" id="arriveEnter" hidden>Enter</button>
@@ -2126,6 +2162,15 @@ class Sound {
           const w = this.env(d, s, g * 0.6, 0.002, 0, 0.12); this.osc("triangle", 230 - i * 25, s, s + 0.15, w); });
         const k = b + 0.95, m = this.env(d, k, 0.05, 0.002, 0, 0.25); this.osc("sine", 1900, k, k + 0.3, m);
       },
+      // the town gate opening: the old hinges creak (a stick-slip of short grains), then the door stops against the wall
+      gate: () => {
+        const f = this.filter("bandpass", 420, d, 9);
+        f.frequency.setValueAtTime(360, t); f.frequency.linearRampToValueAtTime(640, t + 0.9); f.frequency.linearRampToValueAtTime(430, t + 1.5);
+        for (let k = 0; k < 34; k++) { const s = t + k * 0.042 + Math.random() * 0.012; this.noise(s, 0.03, this.env(f, s, 0.55 * (1 - k / 48), 0.002, 0.005, 0.025)); }
+        const b = t + 1.65, e = this.env(this.filter("lowpass", 400, d), b, 0.3, 0.004, 0.02, 0.35), o = this.osc("sine", 95, b, b + 0.45, e); o.frequency.exponentialRampToValueAtTime(48, b + 0.3);
+      },
+      // the school bell, from inside the walls: three slow strokes of a big bell, with its hum an octave below
+      schoolbell: () => [0, 0.8, 1.6].forEach(k => { this.bell(d, hz("G4"), t + k, 2.4, 0.2); this.bell(d, hz("G3"), t + k, 2.4, 0.07); }),
       chalk: () => { for (let k = 0; k < 6; k++) { const s = t + k * 0.2 + Math.random() * 0.08, l = 0.06 + Math.random() * 0.08; this.noise(s, l, this.env(this.filter("bandpass", 3200 + Math.random() * 1500, d, 5), s, 0.05, 0.01, l * 0.5, l * 0.5)); } },
       // farewell coda in E-flat major (matching Mozart's K. 457 Adagio) for "The End"
       ending: () => {
@@ -2168,7 +2213,7 @@ class Sound {
   }
 }
 // what the content may ask for; the build checks against these lists
-Sound.EFFECTS = ["tap", "right", "wrong", "win", "lose", "gift", "learn", "paper", "chalk", "memory", "wind", "crash", "ending"];
+Sound.EFFECTS = ["tap", "right", "wrong", "win", "lose", "gift", "learn", "paper", "chalk", "memory", "wind", "crash", "ending", "gate", "schoolbell"];
 Sound.MOODS = ["village", "tavern", "madman", "contest", "adagio"];
 // The moods. A part is a list of note:beats; "-" is a rest; a chord joins its notes with "+".
 // All composed for this game: a light piano, a few notes at a time with plenty of silence around
@@ -5080,16 +5125,47 @@ Settings.ABOUT = [
 Settings.FONTS = [["Alegreya", "alegreya"], ["Alegreya Sans SC", "alegreyasanssc"], ["Cinzel Decorative", "cinzeldecorative"], ["Caveat", "caveat"], ["La Belle Aurore", "labelleaurore"], ["Marck Script", "marckscript"]];
 
 // ---------- arriving in a town ----------
-// The first time you reach a town: a short cut-in (you walk up the road towards it), then its name,
-// its music (arrival.music, or the town's own) and the Enter button, which walks you in. Browsers keep
-// every page silent until its first tap: a tap anywhere on the cut-in only wakes the sound (it never
-// cuts the walk short, nor walks you in), so the music can be heard; only Enter goes in.
+// The first time you reach a town: first its picture, still, with its name and the Enter button (browsers
+// keep every page silent until its first tap: Enter is that tap, and the music starts with it). Then the
+// cut-in: you walk up the road and the view follows you towards the gate (a.zoom, around a.focus; the near
+// trees, a.front, go by faster); at the gate (a.gate, a close-up) the doors open on a warm light; you walk
+// into it, the school bell rings (a.bell), and the light melts into the town, where the greeter speaks.
+// A tap during the walk skips to the town. With reduced motion: Enter, the light and the bell, the town.
+// A town without zoom (the city) walks the old way: you get smaller as you go up the road.
 class Arrival {
-  constructor(game) { this.game = game; this.stage = null; }
+  constructor(game) { this.game = game; this.stage = null; this.run = 0; }
 
   wire() {
-    $("arriveBtn").addEventListener("click", () => this.game.sound.wake());
+    $("arriveBtn").addEventListener("click", () => {
+      this.game.sound.wake();
+      if (["walk", "gate", "light"].includes(this.stage)) this.finish(true);
+    });
     $("arriveEnter").addEventListener("click", () => this.enter());
+  }
+
+  // the traveller, from behind (no face: it could be anyone): cloak, boots, backpack with a rolled blanket, staff
+  static walker(id) {
+    return `<g id="${id}" pointer-events="none"><g class="stride">
+      <ellipse cx="0" cy="0" rx="17" ry="4.5" fill="var(--wall-dark)" opacity=".35"/>
+      <ellipse class="boot bootL" cx="-7" cy="-2" rx="5.5" ry="3.2" fill="#2c211a"/>
+      <ellipse class="boot bootR" cx="7" cy="-2" rx="5.5" ry="3.2" fill="#2c211a"/>
+      <path class="cloak" d="M-15 -3 Q-19 -26 -13 -44 Q-6 -54 0 -54 Q6 -54 13 -44 Q19 -26 15 -3 Q10 -6 5 -2 Q0 -6 -5 -2 Q-10 -6 -15 -3Z" fill="var(--accent)"/>
+      <path d="M-5 -40 Q-7 -20 -6 -5 M6 -40 Q8 -22 7 -5" fill="none" stroke="#000" stroke-opacity=".14" stroke-width="1.4"/>
+      <g transform="rotate(-7 -3 -36)"><rect x="-12" y="-46" width="17" height="21" rx="5" fill="var(--wood)"/>
+        <rect x="-12" y="-38" width="17" height="3" fill="#000" opacity=".15"/><ellipse cx="-3.5" cy="-47.5" rx="10" ry="3.8" fill="#a8916a"/>
+        <path d="M-12 -47.5 H5" stroke="#7d6a4c" stroke-width="1"/></g>
+      <path d="M-12 -51 Q0 -45 12 -51 Q8 -57 0 -56 Q-8 -57 -12 -51Z" fill="var(--accent)"/><path d="M-12 -51 Q0 -45 12 -51" fill="none" stroke="#000" stroke-opacity=".18"/>
+      <circle cx="0" cy="-63" r="11" fill="var(--hair)"/><path d="M-6 -72 Q-1 -77 5 -73" fill="none" stroke="var(--hair)" stroke-width="3" stroke-linecap="round"/>
+      <g class="staff"><path d="M15 -72 L25 1" stroke="var(--wood)" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.5" cy="-36" r="3.6" fill="var(--skin)"/></g>
+    </g></g>`;
+  }
+
+  // the next frame: requestAnimationFrame, or a timer when frames do not come (a page in the background, the tests)
+  static frame(step) {
+    let done = false;
+    const go = () => { if (!done) { done = true; step(performance.now()); } };
+    requestAnimationFrame(go);
+    setTimeout(go, 40);
   }
 
   // the town's cut-in, ready to play
@@ -5098,17 +5174,18 @@ class Arrival {
     this.draw(r.arrival, r.arrival.title);
   }
 
-  // a scene with its light (air, see Art.air) and its road and you on it, and the words that come at the end of the walk
+  // a scene with its light (air, see Art.air) and its road and you on it, and the words that come at the end of the walk.
+  // The scene, its near trees (front) and its light are in one group, the camera (arriveCam): it moves, you do not
   draw(a, title) {
-    $("arriveScene").innerHTML = a.scene + Art.air(a.air) + `<path id="arriveRoad" d="${a.road}" fill="none"/>
-      <g id="walker" pointer-events="none"><g class="stride">
-        <ellipse cx="0" cy="0" rx="17" ry="4.5" fill="var(--wall-dark)" opacity=".35"/>
-        <path d="M24 -2 L30 -70" stroke="var(--wood)" stroke-width="4" stroke-linecap="round"/>
-        <path d="M-18 0 Q-21 -44 0 -47 Q21 -44 18 0Z" fill="var(--accent)"/>
-        <rect x="-10" y="-42" width="20" height="22" rx="5" fill="var(--wood)"/>
-        <circle cx="-13" cy="-60" r="3.5" fill="var(--skin)"/><circle cx="13" cy="-60" r="3.5" fill="var(--skin)"/>
-        <circle cx="0" cy="-62" r="14" fill="var(--hair)"/></g></g>`;
+    $("arriveScene").innerHTML = `<g id="arriveCam">${a.scene}<g id="arriveFront">${a.front || ""}</g>${Art.air(a.air)}
+      <path id="arriveRoad" d="${a.road}" fill="none"/></g>` + Arrival.walker("walker");
     $("arriveTitle").innerHTML = title.map((line, i) => `<span class="${i ? "of" : ""}">${line}</span>`).join("");
+  }
+
+  // the classes of the cut-in: named (its words), heard (the words of a cut-in on the way), going (the name fades),
+  // ingate (the close-up of the gate), open (the doors open), light (the warm light), out (it fades into the town)
+  reset() {
+    $("arrive").classList.remove("named", "heard", "going", "ingate", "open", "light", "out");
   }
 
   // a journey taken up again (a save, a new start) while a cut-in was playing: it stops at once, and the
@@ -5116,28 +5193,34 @@ class Arrival {
   stop() {
     this.stage = null;
     this.cutting = null;
+    this.run++;
     $("arrive").hidden = true;
-    $("arrive").classList.remove("named", "heard");
+    this.reset();
     $("arriveEnter").hidden = true;
     if (this.region) this.set(this.region);
   }
 
+  // the first picture: the town far away, its name, Enter. The music is asked for now: it starts with the first tap
   play() {
-    this.stage = "walk";
-    // seen again (the journey started again): the walker was hidden at the end of the last walk
-    $("walker").style.opacity = "";
-    this.walk(this.region.arrival, () => this.name());
+    this.run++;
+    this.set(this.region);
+    this.stage = "title";
+    this.reset();
+    $("walker").style.opacity = "0";
+    $("arrive").hidden = false;
+    $("arrive").classList.add("named");
+    $("arriveEnter").textContent = Lang.word(this.game.lang, "Enter");
+    $("arriveEnter").hidden = false;
+    $("arriveEnter").focus({ preventScroll: true });
+    const m = this.region.arrival.music;
+    if (m) this.game.sound.music(m); else this.game.placeMusic();
   }
 
-  // you walk along the road (a.road, a.depth, a.walk), then done()
+  // you walk along the road (a.road, a.depth, a.walk), getting smaller as you go up, then done()
   walk(a, done) {
     const road = $("arriveRoad"), walker = $("walker"), len = road.getTotalLength();
     const [far, near] = a.depth, stage = this.stage;
-    $("arrive").classList.remove("named", "heard");
-    $("arriveEnter").hidden = true;
-    $("arrive").hidden = false;
-    $("arriveBtn").focus({ preventScroll: true });
-    this.game.sound.music(null);
+    walker.style.opacity = "";
     const t0 = performance.now(), ms = a.walk;
     const step = now => {
       if (this.stage !== stage) return;
@@ -5145,7 +5228,28 @@ class Arrival {
       // nearer the bottom, bigger: the size follows the height on the screen
       const k = Math.max(0, Math.min(1, (p.y - far) / (near - far))) * 0.9 + 0.1;
       walker.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${k.toFixed(3)})`);
-      if (t < 1) setTimeout(() => step(performance.now()), 30); else done();
+      if (t < 1) Arrival.frame(step); else done();
+    };
+    step(t0);
+  }
+
+  // you walk along the road and the view follows you: the camera closes in on the gate (a.focus) up to a.zoom,
+  // the near trees faster; you stay almost the same size, then done()
+  follow(a, done) {
+    const road = $("arriveRoad"), walker = $("walker"), cam = $("arriveCam"), front = $("arriveFront");
+    const len = road.getTotalLength(), [fx, fy] = a.focus, stage = this.stage;
+    walker.style.opacity = "";
+    const at = z => `translate(${(fx - z * fx).toFixed(2)} ${(fy - z * fy).toFixed(2)}) scale(${z.toFixed(4)})`;
+    const t0 = performance.now(), ms = a.walk;
+    const step = now => {
+      if (this.stage !== stage) return;
+      const t = Math.min(1, (now - t0) / ms), ease = t * t * (3 - 2 * t);
+      const z = 1 + (a.zoom - 1) * ease, p = road.getPointAtLength(len * (1 - Math.pow(1 - t, 1.6)));
+      cam.setAttribute("transform", at(z));
+      front.setAttribute("transform", at(1 + (z - 1) * 0.6));
+      const x = fx + (p.x - fx) * z, y = fy + (p.y - fy) * z, k = 1 - 0.28 * ease;
+      walker.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
+      if (t < 1) Arrival.frame(step); else done();
     };
     step(t0);
   }
@@ -5156,6 +5260,11 @@ class Arrival {
     const c = this.game.region.cuts[id];
     this.cutting = { c, then };
     this.stage = "cut";
+    this.reset();
+    $("arriveEnter").hidden = true;
+    $("arrive").hidden = false;
+    $("arriveBtn").focus({ preventScroll: true });
+    this.game.sound.music(null);
     if (c.frames) return this.film(c);
     this.draw(c, c.call.map(l => l.replace(/\{name\}/g, () => esc(this.game.name))));
     this.walk(c, () => {
@@ -5172,11 +5281,6 @@ class Arrival {
   // (what you think, in italics) and its sound; the last one waits for the button (c.turn)
   film(c) {
     let i = 0;
-    $("arrive").classList.remove("named", "heard");
-    $("arriveEnter").hidden = true;
-    $("arrive").hidden = false;
-    $("arriveBtn").focus({ preventScroll: true });
-    this.game.sound.music(null);
     const show = () => {
       if (this.stage !== "cut") return;
       const f = c.frames[i], last = i === c.frames.length - 1, title = $("arriveTitle");
@@ -5195,28 +5299,67 @@ class Arrival {
     show();
   }
 
-  // the walk is over: the town's name, and its music
-  name() {
-    if (this.stage !== "walk") return;
-    this.stage = "name";
-    $("walker").style.opacity = "0";
-    $("arrive").classList.add("named");
-    $("arriveEnter").textContent = Lang.word(this.game.lang, "Enter");
-    $("arriveEnter").hidden = false;
-    $("arriveEnter").focus({ preventScroll: true });
-    const m = this.region.arrival.music;
-    if (m) this.game.sound.music(m); else this.game.placeMusic();
-  }
-
-  // Enter: into the town
+  // Enter: the first tap (the sound wakes), the name fades and you set off
   enter() {
     if (this.stage === "heard") return this.turn();
-    if (this.stage !== "name") return;
+    if (this.stage !== "title") return;
+    const a = this.region.arrival, el = $("arrive");
+    this.game.sound.wake();
+    this.stage = "walk";
+    el.classList.add("going");
+    $("arriveEnter").hidden = true;
+    $("arriveBtn").focus({ preventScroll: true });
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return this.light();
+    if (a.zoom) this.follow(a, () => a.gate ? this.gate() : this.light());
+    else this.walk(a, () => this.light());
+  }
+
+  // the close-up of the gate: you stand before it, the doors open on a warm light, they creak
+  gate() {
+    if (this.stage !== "walk") return;
+    this.stage = "gate";
+    const a = this.region.arrival, run = this.run;
+    this.drawGate(a);
+    setTimeout(() => {
+      if (this.stage !== "gate" || this.run !== run) return;
+      $("arrive").classList.add("open");
+      this.game.sound.play("gate");
+    }, 500);
+    setTimeout(() => { if (this.run === run) this.light(); }, a.open || 2600);
+  }
+
+  drawGate(a) {
+    $("arriveScene").innerHTML = a.gate + Arrival.walker("gateWalker");
+    $("arrive").classList.add("ingate");
+  }
+
+  // you walk into the light; the bell rings; the light melts into the town
+  light() {
+    if (this.stage !== "walk" && this.stage !== "gate") return;
+    const a = this.region.arrival, run = this.run, el = $("arrive");
+    if (a.gate && !el.classList.contains("ingate")) { this.drawGate(a); el.classList.add("open"); }
+    this.stage = "light";
+    el.classList.add("light");
+    if (a.bell) this.game.sound.play("schoolbell", this.game.sound.ctx ? this.game.sound.ctx.currentTime + 0.5 : undefined);
+    setTimeout(() => { if (this.stage === "light" && this.run === run) this.finish(); }, a.light || 2600);
+  }
+
+  // into the town: the cut-in fades (quickly when skipped), and the greeter speaks
+  finish(quick) {
+    if (!["walk", "gate", "light"].includes(this.stage)) return;
     this.stage = null;
-    $("arrive").hidden = true;
-    const g = this.game;
+    const g = this.game, el = $("arrive"), run = ++this.run;
     // the name's music goes on into the square (for now the user wants it so); it changes when you walk on
     g.setFlag("arrived");
+    el.classList.add("out");
+    if (quick) el.classList.add("quick");
+    setTimeout(() => {
+      if (this.run !== run) return;
+      el.hidden = true;
+      el.classList.remove("quick");
+      this.reset();
+      this.set(this.region);
+    }, quick ? 300 : 900);
     if (this.region.arrival.greeter && g.town.here === this.region.start) g.talk.open(this.region.arrival.greeter);
   }
 
@@ -5226,7 +5369,7 @@ class Arrival {
     this.stage = null;
     this.cutting = null;
     $("arrive").hidden = true;
-    $("arrive").classList.remove("named", "heard");
+    this.reset();
     this.set(this.region);
     g.setFlag(c.flag);
     then();

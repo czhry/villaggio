@@ -3,7 +3,7 @@
    Copied from the Czech games (Cestina/sw.js). VERSION and FILES are written by build.js --public:
    do not change them by hand here (in src/ they stay empty). */
 
-const VERSION = '842371eb5e';
+const VERSION = '7eef402eec';
 const FILES = [
   './',
   'fonts/OFL-alegreya.txt',

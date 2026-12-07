@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-J1ax1PxAOkjrhNCVDeBRPm0vOgbP+TwkHAXlJ4JToP0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-ERO0XMJ8Oqp1cjZaJx7Ka2GUZPVeef2HuoC7iG9zu4c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6e2c8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#4a4a5c" media="(prefers-color-scheme: dark)">
@@ -2671,13 +2671,13 @@ class SceneView {
   }
 
   // the drawing is 400 × 600; a phone's scene is taller and narrower. The width always shows whole, and what is
-  // left, up to 140, is shared: about a third above the frame (ceiling or sky), the rest below it (floor or ground,
+  // left, up to 140, is shared: a quarter above the frame (ceiling or sky), the rest below it (floor or ground,
   // painted down to 900); a screen taller still shows a little more above. Wider screens see the old 400 × 600,
   // the sides beyond it, the bottom kept.
   fit() {
     const sc = $("scene").getBoundingClientRect();
     const extra = sc.width && sc.height ? Math.max(0, Math.min(140, Math.round(400 * sc.height / sc.width - 600))) : 0;
-    this.above = Math.round(extra * .36); this.below = extra - this.above;
+    this.above = Math.round(extra * .25); this.below = extra - this.above;
     $("view").setAttribute("viewBox", `0 ${-this.above} 400 ${600 + extra}`);
   }
 

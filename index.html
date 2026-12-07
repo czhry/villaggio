@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-Pa/W51aIvuzHoPLMfv/UL0JR1h+ONGLtJgTIdNrxQwE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-J1ax1PxAOkjrhNCVDeBRPm0vOgbP+TwkHAXlJ4JToP0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6e2c8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#4a4a5c" media="(prefers-color-scheme: dark)">
@@ -1075,7 +1075,7 @@ body.flash .reader { padding-top: 76px; }
       <button class="turnarrow left" id="turnL" aria-label="Turn left" data-wa="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="turnarrow right" id="turnR" aria-label="Turn right" data-wa="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <svg id="view" class="view" viewBox="0 -60 400 660" preserveAspectRatio="xMidYMax slice" role="img"></svg>
+    <svg id="view" class="view" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice" role="img"></svg>
   </main>
 
   <button class="tab" id="textBtn" aria-expanded="false" aria-controls="textDrawer">Read</button>
@@ -1659,7 +1659,7 @@ const Art = (() => {
     <ellipse class="flame" cx="${x}" cy="${y + 2}" rx="2" ry="3" fill="#ffc94d"/>`;
   // the ground of a street or a square, from y down: cobbles, darker near the houses
   const cobbles = y => `<rect x="-200" y="${y}" width="800" height="${900 - y}" fill="var(--ground)"/><rect x="-200" y="${y}" width="800" height="${900 - y}" fill="url(#aCobble)"/>
-    <rect x="-200" y="${y}" width="800" height="26" fill="url(#aFade)" opacity=".8"/><rect x="-200" y="${y + 60}" width="800" height="${540 - y}" fill="url(#aFadeUp)" opacity=".45"/>`;
+    <rect x="-200" y="${y}" width="800" height="26" fill="url(#aFade)" opacity=".8"/><rect x="-200" y="${y + 60}" width="800" height="${680 - y}" fill="url(#aFadeUp)" opacity=".45"/>`;
   // open ground outside the walls: earth and tufts of grass
   const earth = (d, fill = "var(--ground)") => `<path d="${d}" fill="${fill}"/><path d="${d}" fill="url(#aGrass)"/>`;
 
@@ -1695,17 +1695,18 @@ const Art = (() => {
         <path d="M${x} 164 Q${x - 3} 215 ${x} 272 M${x + 7} 164 Q${x + 3} 215 ${x + 7} 272" stroke="#000" stroke-opacity=".22" stroke-width="1.6" fill="none"/>
         <path d="M${x + 13} 168 Q${x + 8} 200 ${x + 12} 228" stroke="#fff" stroke-width="1" fill="none" opacity=".28"/></g>`}`;
   };
-  // an interior: back wall, ceiling with its beam, panelling and a floor of boards running towards you.
+  // an interior: back wall, ceiling with its beam, panelling and a floor of boards running towards you
+  // (the boards go on to 740, below the frame: a phone's tall screen shows them, Scene.fit).
   // Things on the wall and on the floor are drawn by the layers that follow it. The lamp (o.lamp) is
   // hung by the light (see air), in front of everything.
   //   wall: "var(--wall-dark)" a dark room    window: x of a window    curtain, plant: see windowIn
   const room = o => {
-    const top = i => 200 + i * 46, bot = i => 200 + i * 120, dark = o.wall === "var(--wall-dark)";
+    const top = i => 200 + i * 46, bot = i => 200 + i * 120, low = i => f(top(i) + (bot(i) - top(i)) * 300 / 160), dark = o.wall === "var(--wall-dark)";
     const boards = range(18).map(n => n - 9).map(i => {
       const t = (((i * 37 + 411) % 10) / 10) * .7 + .15, y = f(440 + 160 * t);
       const xl = f(top(i) + (bot(i) - top(i)) * t), xr = f(top(i + 1) + (bot(i + 1) - top(i + 1)) * t);
-      return `<polygon points="${top(i)},440 ${top(i + 1)},440 ${bot(i + 1)},600 ${bot(i)},600" fill="${i % 2 ? "#000" : "#fff"}" opacity="${i % 2 ? .07 : .05}"/>
-        <path d="M${top(i)} 440 L${bot(i)} 600" stroke="#3a2412" stroke-width="1.3" opacity=".42"/><path d="M${top(i) + 1.4} 440 L${bot(i) + 2.4} 600" stroke="#fff" stroke-width=".8" opacity=".13"/>
+      return `<polygon points="${top(i)},440 ${top(i + 1)},440 ${low(i + 1)},740 ${low(i)},740" fill="${i % 2 ? "#000" : "#fff"}" opacity="${i % 2 ? .07 : .05}"/>
+        <path d="M${top(i)} 440 L${low(i)} 740" stroke="#3a2412" stroke-width="1.3" opacity=".42"/><path d="M${top(i) + 1.4} 440 L${f(low(i) + 3.2)} 740" stroke="#fff" stroke-width=".8" opacity=".13"/>
         <path d="M${xl} ${y} H${xr}" stroke="#3a2412" stroke-width="1.1" opacity=".4"/><ellipse cx="${f(xl + 5)}" cy="${f(y + 4)}" rx=".9" ry=".9" fill="#2a180a" opacity=".5"/><ellipse cx="${f(xr - 5)}" cy="${f(y - 4)}" rx=".9" ry=".9" fill="#2a180a" opacity=".5"/>`;
     }).join("");
     return `<rect x="-200" y="-200" width="800" height="640" fill="url(#${dark ? "aWallD" : "aWall"})"/><rect x="-200" y="106" width="800" height="270" fill="url(#aPlaster)"/>
@@ -2572,7 +2573,7 @@ class SceneView {
   constructor(game) {
     this.game = game;
     this.speaker = null;
-    addEventListener("resize", () => { if (this.speaker) this.zoomTo(this.speaker); });
+    addEventListener("resize", () => { this.fit(); if (this.speaker) this.zoomTo(this.speaker); });
     // the gradients and patterns every drawing shares, once for the whole page
     document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" aria-hidden="true" style="position:absolute">${Art.defs()}</svg>`);
   }
@@ -2669,7 +2670,19 @@ class SceneView {
       <circle cx="${at(-4)[0].toFixed(1)}" cy="${at(-4)[1].toFixed(1)}" r="1.3" fill="#3a2a1c"/></g>`;
   }
 
+  // the drawing is 400 × 600; a phone's scene is taller and narrower. The width always shows whole, and what is
+  // left, up to 140, is shared: about a third above the frame (ceiling or sky), the rest below it (floor or ground,
+  // painted down to 900); a screen taller still shows a little more above. Wider screens see the old 400 × 600,
+  // the sides beyond it, the bottom kept.
+  fit() {
+    const sc = $("scene").getBoundingClientRect();
+    const extra = sc.width && sc.height ? Math.max(0, Math.min(140, Math.round(400 * sc.height / sc.width - 600))) : 0;
+    this.above = Math.round(extra * .36); this.below = extra - this.above;
+    $("view").setAttribute("viewBox", `0 ${-this.above} 400 ${600 + extra}`);
+  }
+
   show(place, onTalk, onGo, onRead, onThink, onPick, onStacks) {
+    this.fit();
     $("view").innerHTML = this.svg(place);
     const b = place.scene.find(l => l.board);
     if (b) this.game.board.attach($("board"), b.board.x, b.board.y); else this.game.board.detach();
@@ -2692,10 +2705,9 @@ class SceneView {
     $("view").querySelectorAll(".person.speaking").forEach(p => p.classList.remove("speaking"));
     if (g) g.classList.add("speaking");
     scene.classList.add("closeup");
-    // measure in drawing units (getBBox ignores the running zoom), then map to the scene box: viewBox 0 -60 400 660, xMidYMax slice
-    // (the 400 × 600 frame, plus 60 above it that only tall narrow screens show: a little ceiling or sky, the sides cut off only a little)
-    const sc = scene.getBoundingClientRect(), W = sc.width, H = sc.height;
-    const k0 = Math.max(W / 400, H / 660), ox = (W - 400 * k0) / 2, oy = H - 600 * k0;
+    // measure in drawing units (getBBox ignores the running zoom), then map to the scene box: viewBox from fit(), xMidYMax slice: the bottom of the screen is 600 + below
+    const sc = scene.getBoundingClientRect(), W = sc.width, H = sc.height, below = this.below || 0, VH = 600 + (this.above || 0) + below;
+    const k0 = Math.max(W / 400, H / VH), ox = (W - 400 * k0) / 2, oy = H - (600 + below) * k0;
     const toScreen = bb => ({ x: ox + bb.x * k0, y: oy + bb.y * k0, w: bb.width * k0, h: bb.height * k0 });
     const free = Math.max(140, document.querySelector("#talk .bubble").getBoundingClientRect().top - sc.top);
     const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

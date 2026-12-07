@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-euF1WOLYSyL4J06k9Jjq+z2SRiwHZBoUSJUnrw8l0xQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-KC2+GrIWCZfiWHOXHUYpX+Ir/J1BKDmTs+6En+cNAa0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6e2c8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#4a4a5c" media="(prefers-color-scheme: dark)">
@@ -1070,7 +1070,7 @@ body.flash .reader { padding-top: 76px; }
       <button class="turnarrow left" id="turnL" aria-label="Turn left" data-wa="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="turnarrow right" id="turnR" aria-label="Turn right" data-wa="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <svg id="view" class="view" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice" role="img"></svg>
+    <svg id="view" class="view" viewBox="0 -140 400 740" preserveAspectRatio="xMidYMax slice" role="img"></svg>
   </main>
 
   <button class="tab" id="textBtn" aria-expanded="false" aria-controls="textDrawer">Read</button>
@@ -2687,9 +2687,10 @@ class SceneView {
     $("view").querySelectorAll(".person.speaking").forEach(p => p.classList.remove("speaking"));
     if (g) g.classList.add("speaking");
     scene.classList.add("closeup");
-    // measure in drawing units (getBBox ignores the running zoom), then map to the scene box: viewBox 400×600, xMidYMax slice
+    // measure in drawing units (getBBox ignores the running zoom), then map to the scene box: viewBox 0 -140 400 740, xMidYMax slice
+    // (the 400 × 600 frame, plus 140 above it that only tall narrow screens show: the ceiling or the sky, never the sides cut off)
     const sc = scene.getBoundingClientRect(), W = sc.width, H = sc.height;
-    const k0 = Math.max(W / 400, H / 600), ox = (W - 400 * k0) / 2, oy = H - 600 * k0;
+    const k0 = Math.max(W / 400, H / 740), ox = (W - 400 * k0) / 2, oy = H - 600 * k0;
     const toScreen = bb => ({ x: ox + bb.x * k0, y: oy + bb.y * k0, w: bb.width * k0, h: bb.height * k0 });
     const free = Math.max(140, document.querySelector("#talk .bubble").getBoundingClientRect().top - sc.top);
     const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));

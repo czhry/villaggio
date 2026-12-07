@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-KC2+GrIWCZfiWHOXHUYpX+Ir/J1BKDmTs+6En+cNAa0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Pjkgt0PBLuJrVoKy2qqhEjwpGvvQPB+Cihz7VWwIbO0=' 'sha256-Pa/W51aIvuzHoPLMfv/UL0JR1h+ONGLtJgTIdNrxQwE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://village.goatcounter.com; connect-src 'self' https://village.goatcounter.com; font-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e6e2c8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#4a4a5c" media="(prefers-color-scheme: dark)">
@@ -363,6 +363,9 @@ html { overflow: hidden; overflow: clip; }
 .rpage h4 { font-family: var(--label); font-size: 13px; letter-spacing: .08em; color: var(--soft); font-weight: 500; margin: 8px 0 2px; }
 .rpage p { margin: 0 0 10px; }
 .rpage .center { display: flex; justify-content: center; }
+/* a formula never breaks at the end of a line (Reader.keep); a long one in pieces, each piece whole */
+.rpage .nw { white-space: nowrap; }
+.rpage .center.wrap { flex-wrap: wrap; column-gap: .35em; }
 .rpage .sum { font-style: italic; text-align: center; margin-top: 10px; }
 /* a calculation on lines of its own, in the middle of the page (books/seven.js) */
 .rpage .eq { text-align: center; margin: 2px 0 12px; line-height: 1.75; font-variant-numeric: tabular-nums; }
@@ -797,8 +800,10 @@ body.flash .reader { padding-top: 76px; }
 .breader .rpage h3 .num { display: block; font: 500 .6em var(--label); letter-spacing: .3em; color: var(--clothlight); margin-bottom: .45em; }
 .breader .rpage h3 + .sum { color: var(--soft); margin: 0 0 1.3em; }
 .breader .rpage h3 + .sum::after { content: ""; display: block; width: 34px; height: 1px; background: #c8bea9; margin: .9em auto 0; }
-.breader .rpage .sum + p:not([class])::first-letter { float: left; font-size: 3.1em; line-height: .82; padding: .06em .08em 0 0; color: var(--clothlight); font-weight: 600; }
-.breader .rpage p:not([class]) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+/* the big first letter opens a chapter: only after the line in italics right under its title, not after a .sum in the middle */
+.breader .rpage h3 + .sum + p:not([class])::first-letter { float: left; font-size: 3.1em; line-height: .82; padding: .06em .08em 0 0; color: var(--clothlight); font-weight: 600; }
+/* aligned left, not justified: a formula that goes down whole would leave the line before it stretched (Reader.keep) */
+.breader .rpage p:not([class]) { text-align: left; hyphens: auto; -webkit-hyphens: auto; }
 .breader .rpage .cover h2 { font-weight: 400; font-size: 2em; line-height: 1.15; text-wrap: balance; }
 .breader .rpage .cover .sub + .small::before { content: "◆"; display: block; color: var(--clothlight); font-size: 10px; letter-spacing: 0; margin-bottom: 1.6em; }
 .breader .rpage .pencil { font-family: "La Belle Aurore", "Caveat", "Segoe Print", cursive; font-size: 1.1em; line-height: 1.5; color: #5f6066; border-left: 0; padding: 0 0 0 .3em; transform: rotate(-.5deg); }
@@ -1070,7 +1075,7 @@ body.flash .reader { padding-top: 76px; }
       <button class="turnarrow left" id="turnL" aria-label="Turn left" data-wa="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="turnarrow right" id="turnR" aria-label="Turn right" data-wa="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <svg id="view" class="view" viewBox="0 -140 400 740" preserveAspectRatio="xMidYMax slice" role="img"></svg>
+    <svg id="view" class="view" viewBox="0 -60 400 660" preserveAspectRatio="xMidYMax slice" role="img"></svg>
   </main>
 
   <button class="tab" id="textBtn" aria-expanded="false" aria-controls="textDrawer">Read</button>
@@ -2687,10 +2692,10 @@ class SceneView {
     $("view").querySelectorAll(".person.speaking").forEach(p => p.classList.remove("speaking"));
     if (g) g.classList.add("speaking");
     scene.classList.add("closeup");
-    // measure in drawing units (getBBox ignores the running zoom), then map to the scene box: viewBox 0 -140 400 740, xMidYMax slice
-    // (the 400 × 600 frame, plus 140 above it that only tall narrow screens show: the ceiling or the sky, never the sides cut off)
+    // measure in drawing units (getBBox ignores the running zoom), then map to the scene box: viewBox 0 -60 400 660, xMidYMax slice
+    // (the 400 × 600 frame, plus 60 above it that only tall narrow screens show: a little ceiling or sky, the sides cut off only a little)
     const sc = scene.getBoundingClientRect(), W = sc.width, H = sc.height;
-    const k0 = Math.max(W / 400, H / 740), ox = (W - 400 * k0) / 2, oy = H - 600 * k0;
+    const k0 = Math.max(W / 400, H / 660), ox = (W - 400 * k0) / 2, oy = H - 600 * k0;
     const toScreen = bb => ({ x: ox + bb.x * k0, y: oy + bb.y * k0, w: bb.width * k0, h: bb.height * k0 });
     const free = Math.max(140, document.querySelector("#talk .bubble").getBoundingClientRect().top - sc.top);
     const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
@@ -4188,11 +4193,74 @@ class Reader {
       .join("") + z);
   }
 
+  // a formula never breaks at the end of a line: if it does not fit, it goes down whole to the next one. Formulas are
+  // plain text with plain spaces, and where a line ends depends on the screen, so it is done here, on every page:
+  // a stretch of digits, operators, brackets, sub- and superscripts and lone letters (n, k, x: no letter beside
+  // them and no apostrophe, so the l of l'insieme is not one), spaces included, with at least one operator or
+  // bracket and one space, goes into <span class="nw"> (white-space: nowrap). A comma, ; or : ends it, except
+  // inside brackets ({1, 2} stays whole); a full stop only between two digits (0.011001) stays in. Not inside
+  // svg, pre, fractions, binomials and titles. A span wider than the line it is in is taken away again, so it
+  // never runs off the paper: there the formula may break as before.
+  static keep(page) {
+    const SKIP = "svg, pre, .frac, .binom, h2, h3, h4, .nw, sub, sup", OP = "=·−+⋯×÷<>≤≥∩∪⊂⊆⊃⊇∈∉∖Δ→≠≈≡√/±∞!|",
+      KEEP = "0123456789()[]{}…½⅓⅔¼ℕℤℚℝ∅⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᶜ₀₁₂₃₄₅₆₇₈₉ₖₙ", SPACE = "    ",
+      ATOM = "", SYM = "", WALL = "", letter = c => !!c && /^\p{L}$/u.test(c);
+    const block = el => {
+      for (const c of [...el.childNodes]) if (c.nodeType === 1 && !c.matches(SKIP)) block(c);
+      // the line as a list of characters: a text is its letters, a <sub>/<sup> one mark, a pencil ∩ ∪ (svg.hsym)
+      // an operator, anything else a wall; each character knows where it is in the page
+      const ch = [];
+      [...el.childNodes].forEach((c, k) => {
+        if (c.nodeType === 3) { let o = 0; for (const t of c.data) { ch.push({ t, node: c, o, e: o + t.length }); o += t.length; } return; }
+        const t = c.nodeType !== 1 ? WALL : /^(SUB|SUP)$/.test(c.tagName) ? ATOM : c.matches("svg.hsym") ? SYM : WALL;
+        ch.push({ t, node: el, o: k, e: k + 1 });
+      });
+      const runs = []; let a = -1, depth = 0;
+      const close = end => { if (a < 0) return; let x = a, y = end;
+        while (x < y && SPACE.includes(ch[x].t)) x++; while (y > x && SPACE.includes(ch[y - 1].t)) y--;
+        const f = ch.slice(x, y).map(c => c.t);
+        if (f.some(t => OP.includes(t) || "()[]{}".includes(t) || t === SYM) && f.some(t => SPACE.includes(t))) runs.push([x, y]);
+        a = -1; depth = 0; };
+      for (let i = 0; i < ch.length; i++) {
+        const c = ch[i].t, prev = ch[i - 1]?.t, next = ch[i + 1]?.t;
+        let ok = OP.includes(c) || KEEP.includes(c) || c === ATOM || c === SYM || (a >= 0 && SPACE.includes(c))
+          || (c === "." && /\d/.test(prev) && /\d/.test(next)) || (depth > 0 && ",;:".includes(c));
+        // a lone letter (n, k, x) and not a word of one letter (e, a, è, i, s, v): beside it, past the spaces, an operator,
+        // a bracket or a comma; or, right against it, an index or an exponent
+        if (!ok && letter(c) && !letter(prev) && !letter(next) && !/['’]/.test((prev || "") + (next || ""))) {
+          const near = d => { let j = i + d; while (ch[j] && SPACE.includes(ch[j].t)) j += d; const t = ch[j]?.t;
+            return !!t && (OP.includes(t) || "()[]{},".includes(t) || t === SYM); };
+          const index = t => !!t && (t === ATOM || "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᶜ₀₁₂₃₄₅₆₇₈₉ₖₙ".includes(t));
+          ok = near(-1) || near(1) || index(prev) || index(next);
+        }
+        if (!ok) { close(i); continue; }
+        if (a < 0) a = i;
+        if ("([{".includes(c)) depth++; else if (")]}".includes(c) && depth > 0) depth--;
+      }
+      close(ch.length);
+      for (const [x, y] of runs.reverse()) {
+        const r = document.createRange(), s = ch[x], e = ch[y - 1];
+        r.setStart(s.node, s.o); r.setEnd(e.node, e.e);
+        const span = document.createElement("span"); span.className = "nw";
+        try { r.surroundContents(span); } catch (err) { /* left free */ }
+      }
+    };
+    block(page);
+    // too wide for its line: the formula is free to break again, rather than run off the paper
+    for (const span of page.querySelectorAll(".nw")) {
+      let box = span.parentElement;
+      while (box !== page && getComputedStyle(box).display.startsWith("inline")) box = box.parentElement;
+      const cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (span.getBoundingClientRect().width > room + .5) span.replaceWith(...span.childNodes);
+    }
+  }
+
   show() {
     const b = this.book, n = b.pages.length, g = this.game;
     $("readerTitle").textContent = b.title;
     const { out, run } = this.print(g.drawn(g.words(b.pages[this.page], true), g.lang));
     $("readerPage").innerHTML = out;
+    Reader.keep($("readerPage"));
     $("readerPage").classList.toggle("handbook", !!b.handwritten);
     $("readerPage").lang = Lang.code || "en";
     $("readerRun").textContent = this.page === 0 ? "" : run || b.title;
